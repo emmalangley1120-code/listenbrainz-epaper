@@ -1,5 +1,0 @@
-{
-  "rewrites": [
-    { "source": "/get_track", "destination": "/api/get_track" }
-  ]
-}
