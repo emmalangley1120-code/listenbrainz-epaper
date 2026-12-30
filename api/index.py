@@ -8,15 +8,14 @@ app = FastAPI()
 
 HEADERS = {"User-Agent": "EpaperMusicDisplay/1.0 (contact@example.com)"}
 
-
-@app.get("/{full_path:path}")
+@app.api_route("/{full_path:path}", methods=["GET"])
 def get_track(full_path: str = "", user: str = ""):
     if not user:
-        return {"now_playing": False, "song": "", "artist": "", "bitmap": ""}
+        return {"now_playing": False, "song": "", "artist": "", "bitmap": "", "info": "Missing ?user= parameter"}
 
     try:
-        url = "https://listenbrainz.org" + user + "/playing-now"
-        resp = requests.get(url, headers=HEADERS, timeout=8).json()
+        lb_url = f"https://listenbrainz.org{user}/playing-now"
+        resp = requests.get(lb_url, headers=HEADERS, timeout=8).json()
         listens = resp.get("payload", {}).get("listens", [])
 
         if not listens:
@@ -37,7 +36,7 @@ def get_track(full_path: str = "", user: str = ""):
 
         img_bytes = None
         if release_mbid:
-            caa_url = "https://coverartarchive.org" + release_mbid + "/front-250"
+            caa_url = f"https://coverartarchive.org{release_mbid}/front-250"
             art_resp = requests.get(caa_url, headers=HEADERS, timeout=8)
             if art_resp.status_code == 200:
                 img_bytes = art_resp.content
@@ -45,10 +44,8 @@ def get_track(full_path: str = "", user: str = ""):
         # 2. Fallback to iTunes Search API if Cover Art Archive has no art
         if not img_bytes:
             q = requests.utils.quote(f"{artist} {song}")
-            itunes = requests.get(
-                "https://apple.com" + q + "&entity=song&limit=1",
-                timeout=8,
-            ).json()
+            itunes_url = f"https://apple.com{q}&entity=song&limit=1"
+            itunes = requests.get(itunes_url, timeout=8).json()
             results = itunes.get("results", [])
             if results and "artworkUrl100" in results[0]:
                 art_url = results[0]["artworkUrl100"].replace("100x100bb", "250x250bb")
