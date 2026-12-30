@@ -9,9 +9,8 @@ app = FastAPI()
 HEADERS = {"User-Agent": "EpaperMusicDisplay/1.0 (contact@example.com)"}
 
 
-@app.get("/api/get_track")
-@app.get("/get_track")
-def get_track(user: str = ""):
+@app.get("/{full_path:path}")
+def get_track(full_path: str = "", user: str = ""):
     if not user:
         return {"now_playing": False, "song": "", "artist": "", "bitmap": ""}
 
